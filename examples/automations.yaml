@@ -1,0 +1,88 @@
+# Example automations. Replace entity ids with yours
+# (Settings → Devices → Living room shows the real names).
+# fan.living_room               on/off, speed %, preset auto/manual
+# select.living_room_air_direction   supply / exhaust / heat_recovery
+# sensor.living_room_humidity, sensor.living_room_temperature
+
+# 1) Boost in exhaust mode when a bathroom humidity sensor goes high,
+#    then go back to auto when it settles.
+- alias: "AEROTUBE: humidity boost"
+  mode: restart
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.bathroom_humidity
+      above: 70
+  actions:
+    - action: select.select_option
+      target: { entity_id: select.living_room_air_direction }
+      data: { option: exhaust }
+    - action: fan.set_percentage
+      target: { entity_id: fan.living_room }
+      data: { percentage: 90 }
+    - wait_for_trigger:
+        - trigger: numeric_state
+          entity_id: sensor.bathroom_humidity
+          below: 60
+          for: "00:05:00"
+      timeout: "01:00:00"
+    - action: select.select_option
+      target: { entity_id: select.living_room_air_direction }
+      data: { option: heat_recovery }
+    - action: fan.set_preset_mode
+      target: { entity_id: fan.living_room }
+      data: { preset_mode: auto }
+
+# 2) Speed follows CO2 from another sensor (e.g. a room CO2 meter).
+- alias: "AEROTUBE: CO2 driven speed"
+  triggers:
+    - trigger: state
+      entity_id: sensor.office_co2
+  conditions:
+    - condition: state
+      entity_id: input_boolean.aerotube_co2_control
+      state: "on"
+  actions:
+    - variables:
+        co2: "{{ states('sensor.office_co2') | float(600) }}"
+        # 600 ppm -> 25 %, 1200 ppm -> 100 %
+        pct: "{{ [[((co2 - 600) / 600 * 75 + 25) | round(0), 25] | max, 100] | min | int }}"
+    - action: fan.set_percentage
+      target: { entity_id: fan.living_room }
+      data: { percentage: "{{ pct }}" }
+
+# 3) Night: quiet. Morning: back to auto.
+- alias: "AEROTUBE: night quiet"
+  triggers:
+    - trigger: time
+      at: "23:00:00"
+  actions:
+    - action: fan.set_percentage
+      target: { entity_id: fan.living_room }
+      data: { percentage: 20 }
+- alias: "AEROTUBE: morning auto"
+  triggers:
+    - trigger: time
+      at: "07:00:00"
+  actions:
+    - action: fan.set_preset_mode
+      target: { entity_id: fan.living_room }
+      data: { preset_mode: auto }
+
+# 4) Window open (contact sensor) -> stop the unit; closed -> resume.
+- alias: "AEROTUBE: off while window open"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_window
+      to: "on"
+      for: "00:01:00"
+  actions:
+    - action: fan.turn_off
+      target: { entity_id: fan.living_room }
+- alias: "AEROTUBE: on when window closed"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_window
+      to: "off"
+  actions:
+    - action: fan.turn_on
+      target: { entity_id: fan.living_room }

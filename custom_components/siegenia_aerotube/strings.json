@@ -1,0 +1,96 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Siegenia AEROTUBE",
+        "description": "Enter the IP address and web-interface login of the unit.",
+        "data": { "host": "Host / IP", "username": "Username", "password": "Password" }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "data": { "username": "Username", "password": "Password" }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the unit. Check the IP address and that it is on the same network.",
+      "invalid_auth": "The unit rejected the username or password."
+    },
+    "abort": {
+      "already_configured": "This unit is already configured.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": { "scan_interval": "Polling interval (seconds)" }
+      }
+    }
+  },
+  "entity": {
+    "fan": {
+      "aerotube": {
+        "state_attributes": {
+          "preset_mode": { "state": { "auto": "Auto", "manual": "Manual" } }
+        }
+      }
+    },
+    "select": {
+      "fan_mode": {
+        "name": "Air direction",
+        "state": { "supply": "Supply air (in)", "exhaust": "Exhaust air (out)", "heat_recovery": "Heat recovery (in/out)" }
+      },
+      "bath_mode_active": {
+        "name": "Bath control direction (active)",
+        "state": { "supply": "Supply air (in)", "exhaust": "Exhaust air (out)", "heat_recovery": "Heat recovery (in/out)" }
+      },
+      "bath_mode_passive": {
+        "name": "Bath control direction (passive)",
+        "state": { "supply": "Supply air (in)", "exhaust": "Exhaust air (out)", "heat_recovery": "Heat recovery (in/out)" }
+      }
+    },
+    "switch": {
+      "auto_mode": { "name": "Auto mode" },
+      "eco_mode": { "name": "Eco mode" },
+      "eco_timer": { "name": "Eco timer" }
+    },
+    "number": {
+      "auto_max_airflow": { "name": "Auto mode max airflow" },
+      "eco_max_airflow": { "name": "Eco mode max airflow" },
+      "co2_sensitivity": { "name": "CO2 sensitivity" },
+      "bath_fan_power": { "name": "Bath control fan power" }
+    },
+    "sensor": {
+      "air_quality": { "name": "Air quality" },
+      "fan_power": { "name": "Fan power" },
+      "max_fan_power": { "name": "Max fan power" },
+      "fan_mode_raw": { "name": "Fan mode (raw)" },
+      "filter_remaining": { "name": "Filter remaining" },
+      "operating_hours": { "name": "Operating hours" },
+      "warnings": { "name": "Warnings" }
+    },
+    "binary_sensor": {
+      "paired_online": { "name": "Paired unit {name}" }
+    }
+  },
+  "services": {
+    "set_params": {
+      "name": "Set raw parameters",
+      "description": "Send setDeviceParams with any JSON object.",
+      "fields": {
+        "config_entry_id": { "name": "Config entry", "description": "Only needed with more than one unit." },
+        "params": { "name": "Params", "description": "JSON object with device parameters, for example \"fanpower\": 40 inside curly braces." }
+      }
+    },
+    "send_command": {
+      "name": "Send raw command",
+      "description": "Send any WebSocket command and return the response.",
+      "fields": {
+        "config_entry_id": { "name": "Config entry", "description": "Only needed with more than one unit." },
+        "command": { "name": "Command", "description": "e.g. getDeviceParams" },
+        "params": { "name": "Params", "description": "Optional JSON object." }
+      }
+    }
+  }
+}

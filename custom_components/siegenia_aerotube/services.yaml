@@ -1,0 +1,26 @@
+set_params:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: siegenia_aerotube
+    params:
+      required: true
+      example: '{"fanpower": 40, "automode": false}'
+      selector:
+        object:
+
+send_command:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: siegenia_aerotube
+    command:
+      required: true
+      example: getDeviceParams
+      selector:
+        text:
+    params:
+      selector:
+        object:

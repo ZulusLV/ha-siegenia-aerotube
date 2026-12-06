@@ -1,0 +1,14 @@
+{
+  "domain": "siegenia_aerotube",
+  "name": "Siegenia AEROTUBE",
+  "codeowners": [
+    "@ZulusLV"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/ZulusLV/ha-siegenia-aerotube",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/ZulusLV/ha-siegenia-aerotube/issues",
+  "requirements": [],
+  "version": "0.1.2"
+}
