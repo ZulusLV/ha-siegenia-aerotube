@@ -17,6 +17,24 @@ SWITCHES = [
 ]
 
 
+STEPS_PER_DAY = 96  # the unit stores times as 15-minute steps from midnight
+
+
+def eco_window_active(params: dict[str, Any]) -> bool:
+    """True if the unit's own clock is inside the eco timer window (may span midnight)."""
+    clock = params.get("clock") or {}
+    start, end = params.get("ecomode_start"), params.get("ecomode_end")
+    if not all(isinstance(v, int) for v in (clock.get("hour"), clock.get("minute"), start, end)):
+        return False
+    now = (clock["hour"] * 60 + clock["minute"]) // 15
+    start, end = start % STEPS_PER_DAY, end % STEPS_PER_DAY
+    if start == end:
+        return False
+    if start < end:
+        return start <= now < end
+    return now >= start or now < end
+
+
 async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator = entry.runtime_data.coordinator
     async_add_entities(
@@ -43,3 +61,8 @@ class AerotubeSwitch(AerotubeEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.coordinator.async_set_params({self._key: False})
+        # While the timer window runs, the unit has switched eco mode on itself, and
+        # switching the timer off leaves that cap in place. End it too, so the fan
+        # returns to normal. Outside the window a manually set eco mode is left alone.
+        if self._key == "ecotimer" and self.params.get("ecomode") and eco_window_active(self.params):
+            await self.coordinator.async_set_params({"ecomode": False})

@@ -36,6 +36,7 @@ Give the unit a fixed IP (a DHCP reservation) in your router so it doesn't move.
 |---|---|---|
 | `fan.<name>` | `devicestate.deviceactive`, `fanpower`, `automode` | On/off, speed 0–100 %, presets **auto** and **manual**. Setting a speed switches auto mode off. |
 | `select.<name>_air_direction` | `fanmode` | supply (`IN`), exhaust (`OUT`), heat recovery (`IN_OUT`) |
+| `time.<name>_eco_timer_start` / `_eco_timer_end` | `ecomode_start`, `ecomode_end` | Daily eco timer window, under Configuration. The unit only accepts 15-minute steps. |
 | `switch.<name>_auto_mode` / `_eco_mode` / `_eco_timer` | `automode`, `ecomode`, `ecotimer` | |
 | `number.<name>_auto_mode_max_airflow` / `_eco_mode_max_airflow` | `automode_maxairflow`, `ecomode_maxairflow` | 0–100 % sliders, under Configuration. The firmware only applies these when the mode starts, so changing one while its mode is on briefly switches the mode off and on again. |
 | `sensor.*_co2_sensitivity`, `_bath_control_*` | `automode_co2sensity`, `bathcontrol*` | **Read-only**, diagnostic, disabled by default. See below. |
@@ -77,7 +78,8 @@ Each write was made from Home Assistant and its effect checked on the unit and i
 | Auto mode max airflow | `{"automode_maxairflow": 0–100}`, then auto mode off/on | Speed limit in auto mode applies |
 | Eco mode | `{"ecomode": true\|false}` | Fan slows to the eco limit / returns |
 | Eco mode max airflow | `{"ecomode_maxairflow": 0–100}`, then eco mode off/on | Eco speed limit applies |
-| Eco timer | `{"ecotimer": true\|false}` | Web interface shows the same state |
+| Eco timer | `{"ecotimer": true\|false}` | Web interface shows the same state. Switching it off while the timer window runs also sends `{"ecomode": false}`, because the unit leaves eco mode on otherwise; the fan returns to normal at once. |
+| Eco timer start / end | `{"ecomode_start": 0–95}`, `{"ecomode_end": 0–95}` (15-minute steps from midnight, 88 = 22:00) | The app shows the new time; at the start time eco mode switches on by itself and the fan drops to the eco limit |
 
 **Not offered as controls:** CO₂ sensitivity (`automode_co2sensity`) and the bath-control settings
 (`bathcontrolfanpower`, `bathcontrolmodeactive`, `bathcontrolmodepassive`). Their effect could not be
