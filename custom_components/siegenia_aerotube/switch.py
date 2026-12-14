@@ -1,13 +1,16 @@
 """Boolean params: automode, ecomode, ecotimer."""
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .api import SiegeniaError
 from .entity import AerotubeEntity
 
 SWITCHES = [
@@ -60,9 +63,38 @@ class AerotubeSwitch(AerotubeEntity, SwitchEntity):
         await self.coordinator.async_set_params({self._key: True})
 
     async def async_turn_off(self, **kwargs: Any) -> None:
+        params = self.params
+        if self._key == "ecomode":
+            if params.get("ecotimer") and eco_window_active(params):
+                # The unit switches eco mode straight back on while its timer window runs.
+                raise HomeAssistantError(
+                    "The eco timer keeps eco mode on until its end time. "
+                    "Switch the Eco timer off to end eco mode now."
+                )
+            await self._end_eco_mode()
+            return
         await self.coordinator.async_set_params({self._key: False})
-        # While the timer window runs, the unit has switched eco mode on itself, and
-        # switching the timer off leaves that cap in place. End it too, so the fan
-        # returns to normal. Outside the window a manually set eco mode is left alone.
-        if self._key == "ecotimer" and self.params.get("ecomode") and eco_window_active(self.params):
-            await self.coordinator.async_set_params({"ecomode": False})
+        # During the timer window the unit has switched eco mode on itself, and switching
+        # the timer off leaves that cap in place. End it too. Outside the window a
+        # manually set eco mode is left alone.
+        if self._key == "ecotimer" and params.get("ecomode") and eco_window_active(params):
+            await self._end_eco_mode()
+
+    async def _end_eco_mode(self) -> None:
+        """Switch eco mode off and let the speed recover.
+
+        The firmware only re-evaluates the speed when a mode starts, so after eco mode
+        ends the fan keeps the eco speed. Restarting auto mode (verified on hardware)
+        brings it back to the normal auto speed.
+        """
+        try:
+            await self.coordinator.client.set_params({"ecomode": False})
+            if self.params.get("automode"):
+                await self.coordinator.client.set_params({"automode": False})
+                await asyncio.sleep(0.5)
+        except SiegeniaError as err:
+            raise HomeAssistantError(f"Could not end eco mode: {err}") from err
+        if self.params.get("automode"):
+            await self.coordinator.async_set_params({"automode": True})
+        else:
+            await self.coordinator.async_request_refresh()

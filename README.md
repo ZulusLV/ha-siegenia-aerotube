@@ -76,9 +76,9 @@ Each write was made from Home Assistant and its effect checked on the unit and i
 | Preset auto | `{"automode": true}` | Unit returns to automatic control |
 | Air direction | `{"fanmode": "IN" \| "OUT" \| "IN_OUT"}` | Supply / exhaust / heat recovery; the paired unit runs the opposite way |
 | Auto mode max airflow | `{"automode_maxairflow": 0–100}`, then auto mode off/on | Speed limit in auto mode applies |
-| Eco mode | `{"ecomode": true\|false}` | Fan slows to the eco limit / returns |
+| Eco mode | `{"ecomode": true\|false}`; when switching off in auto mode, then auto mode off/on | Fan slows to the eco limit / returns. The firmware keeps the eco speed until a mode restarts, so ending eco mode restarts auto mode. While the eco timer window runs the unit switches eco mode straight back on, so switching it off there is refused with a message: switch the Eco timer off instead. |
 | Eco mode max airflow | `{"ecomode_maxairflow": 0–100}`, then eco mode off/on | Eco speed limit applies |
-| Eco timer | `{"ecotimer": true\|false}` | Web interface shows the same state. Switching it off while the timer window runs also sends `{"ecomode": false}`, because the unit leaves eco mode on otherwise; the fan returns to normal at once. |
+| Eco timer | `{"ecotimer": true\|false}` | Web interface shows the same state. Switching it off while the timer window runs also ends eco mode (as above), because the unit leaves eco mode on otherwise; the fan returns to the auto speed at once. |
 | Eco timer start / end | `{"ecomode_start": 0–95}`, `{"ecomode_end": 0–95}` (15-minute steps from midnight, 88 = 22:00) | The app shows the new time; at the start time eco mode switches on by itself and the fan drops to the eco limit |
 
 **Not offered as controls:** CO₂ sensitivity (`automode_co2sensity`) and the bath-control settings
