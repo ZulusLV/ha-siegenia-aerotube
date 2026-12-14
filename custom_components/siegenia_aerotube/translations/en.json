@@ -152,7 +152,7 @@
         "name": "Eco timer start"
       },
       "eco_timer_end": {
-        "name": "Eco timer end"
+        "name": "Eco timer stop"
       }
     }
   },

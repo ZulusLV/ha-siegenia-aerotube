@@ -36,7 +36,7 @@ Give the unit a fixed IP (a DHCP reservation) in your router so it doesn't move.
 |---|---|---|
 | `fan.<name>` | `devicestate.deviceactive`, `fanpower`, `automode` | On/off, speed 0–100 %, presets **auto** and **manual**. Setting a speed switches auto mode off. |
 | `select.<name>_air_direction` | `fanmode` | supply (`IN`), exhaust (`OUT`), heat recovery (`IN_OUT`) |
-| `time.<name>_eco_timer_start` / `_eco_timer_end` | `ecomode_start`, `ecomode_end` | Daily eco timer window, under Configuration. The unit only accepts 15-minute steps. |
+| `time.<name>_eco_timer_start` / `_eco_timer_stop` | `ecomode_start`, `ecomode_end` | Daily eco timer window, under Configuration. The unit only accepts 15-minute steps. |
 | `switch.<name>_auto_mode` / `_eco_mode` / `_eco_timer` | `automode`, `ecomode`, `ecotimer` | |
 | `number.<name>_auto_mode_max_airflow` / `_eco_mode_max_airflow` | `automode_maxairflow`, `ecomode_maxairflow` | 0–100 % sliders, under Configuration. The firmware only applies these when the mode starts, so changing one while its mode is on briefly switches the mode off and on again. |
 | `sensor.*_co2_sensitivity`, `_bath_control_*` | `automode_co2sensity`, `bathcontrol*` | **Read-only**, diagnostic, disabled by default. See below. |
