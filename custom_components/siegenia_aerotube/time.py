@@ -31,7 +31,7 @@ def steps_to_time(steps: int) -> time:
 def time_to_steps(value: time) -> int:
     if value.minute % STEP_MINUTES or value.second:
         raise HomeAssistantError(
-            f"The unit only accepts times in {STEP_MINUTES}-minute steps (for example 22:00, 22:15, 22:30)."
+            f"The unit only accepts times in {STEP_MINUTES}-minute steps (minutes :00, :15, :30 or :45)."
         )
     return (value.hour * 60 + value.minute) // STEP_MINUTES
 
