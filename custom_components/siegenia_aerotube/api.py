@@ -25,6 +25,18 @@ _LOGGER = logging.getLogger(__name__)
 DEFAULT_TIMEOUT = 10
 
 
+SENSITIVE_KEYS = frozenset({"password", "token"})
+
+
+def redact(value: Any) -> Any:
+    """Return a copy with every "password"/"token" value masked, at any depth."""
+    if isinstance(value, dict):
+        return {k: ("***" if k in SENSITIVE_KEYS else redact(v)) for k, v in value.items()}
+    if isinstance(value, list):
+        return [redact(v) for v in value]
+    return value
+
+
 class SiegeniaError(Exception):
     """Generic communication error."""
 
@@ -170,8 +182,7 @@ class SiegeniaClient:
             msg.update(extra)
         fut: asyncio.Future = asyncio.get_running_loop().create_future()
         self._pending[req_id] = fut
-        safe = {k: ("***" if k == "password" else v) for k, v in msg.items()}
-        _LOGGER.debug("-> %s", safe)
+        _LOGGER.debug("-> %s", redact(msg))
         try:
             await self._ws.send_str(json.dumps(msg))
             async with asyncio.timeout(self._timeout):
@@ -185,7 +196,7 @@ class SiegeniaClient:
             await self.close()
             raise SiegeniaError("session expired")
         if status != "ok":
-            raise SiegeniaCommandError(f"{command} returned status {status!r}: {resp}")
+            raise SiegeniaCommandError(f"{command} returned status {status!r}: {redact(resp)}")
         return resp.get("data") or {}
 
     async def _read_loop(self) -> None:
@@ -199,9 +210,9 @@ class SiegeniaClient:
                 try:
                     data = json.loads(msg.data)
                 except ValueError:
-                    _LOGGER.debug("non-JSON frame: %s", msg.data)
+                    _LOGGER.debug("ignoring non-JSON frame (%d bytes)", len(msg.data))
                     continue
-                _LOGGER.debug("<- %s", data)
+                _LOGGER.debug("<- %s", redact(data))
                 fut = self._pending.get(data.get("id"))
                 if fut is not None and not fut.done():
                     fut.set_result(data)

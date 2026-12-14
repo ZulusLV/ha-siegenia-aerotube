@@ -12,9 +12,11 @@ from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.service import async_register_admin_service
 
-from .api import SiegeniaAuthError, SiegeniaClient, SiegeniaError
+from .api import SiegeniaAuthError, SiegeniaClient, SiegeniaError, redact
 from .const import (
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
@@ -90,10 +92,12 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
             result = await data.client.request(call.data["command"], call.data.get("params"))
         except SiegeniaError as err:
             raise HomeAssistantError(str(err)) from err
-        return {"result": result}
+        return {"result": redact(result)}
 
-    hass.services.async_register(DOMAIN, SERVICE_SET_PARAMS, set_params, schema=SET_PARAMS_SCHEMA)
-    hass.services.async_register(
+    # Raw access to the unit: administrators only.
+    async_register_admin_service(hass, DOMAIN, SERVICE_SET_PARAMS, set_params, schema=SET_PARAMS_SCHEMA)
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_SEND_COMMAND,
         send_command,
@@ -133,10 +137,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: AerotubeConfigEntry) -> 
         await client.close()
         raise
     entry.runtime_data = AerotubeData(client, coordinator)
+    _remove_retired_entities(hass, device["serialnr"])
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload_on_options))
     return True
+
+
+# Controls removed in 0.1.3 (their writes could not be verified); now read-only sensors.
+RETIRED_ENTITIES = (
+    ("number", "automode_co2sensity"),
+    ("number", "bathcontrolfanpower"),
+    ("select", "bathcontrolmodeactive"),
+    ("select", "bathcontrolmodepassive"),
+)
+
+
+def _remove_retired_entities(hass: HomeAssistant, serial: str) -> None:
+    registry = er.async_get(hass)
+    for platform, key in RETIRED_ENTITIES:
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{serial}_{key}")
+        if entity_id:
+            registry.async_remove(entity_id)
 
 
 async def _reload_on_options(hass: HomeAssistant, entry: AerotubeConfigEntry) -> None:

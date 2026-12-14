@@ -1,8 +1,7 @@
-"""Air direction selects: fanmode, and the bath-control active/passive directions."""
+"""Air direction select (fanmode), verified on hardware."""
 from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity
-from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -15,8 +14,6 @@ OPTION_TO_DEVICE = {v: k for k, v in FAN_MODES.items()}
 # (param key, translation key, entity category)
 SELECTS = [
     ("fanmode", "fan_mode", None),
-    ("bathcontrolmodeactive", "bath_mode_active", EntityCategory.CONFIG),
-    ("bathcontrolmodepassive", "bath_mode_passive", EntityCategory.CONFIG),
 ]
 
 

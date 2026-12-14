@@ -36,8 +36,8 @@ Give the unit a fixed IP (a DHCP reservation) in your router so it doesn't move.
 | `fan.<name>` | `devicestate.deviceactive`, `fanpower`, `automode` | On/off, speed 0–100 %, presets **auto** and **manual**. Setting a speed switches auto mode off. |
 | `select.<name>_air_direction` | `fanmode` | supply (`IN`), exhaust (`OUT`), heat recovery (`IN_OUT`) |
 | `switch.<name>_auto_mode` / `_eco_mode` / `_eco_timer` | `automode`, `ecomode`, `ecotimer` | |
-| `number.*` | `automode_maxairflow`, `ecomode_maxairflow`, `automode_co2sensity`, `bathcontrolfanpower` | 0–100 % sliders, under Configuration. The firmware only applies the auto/eco settings when that mode starts, so changing one while its mode is on briefly switches the mode off and on again. |
-| `select.*_bath_control_direction_*` | `bathcontrolmodeactive` / `passive` | Configuration |
+| `number.<name>_auto_mode_max_airflow` / `_eco_mode_max_airflow` | `automode_maxairflow`, `ecomode_maxairflow` | 0–100 % sliders, under Configuration. The firmware only applies these when the mode starts, so changing one while its mode is on briefly switches the mode off and on again. |
+| `sensor.*_co2_sensitivity`, `_bath_control_*` | `automode_co2sensity`, `bathcontrol*` | **Read-only**, diagnostic, disabled by default. See below. |
 | `sensor.<name>_temperature` / `_humidity` | `airbase.*.indoor` | |
 | `sensor.<name>_fan_power` | `fanpower` | |
 | `sensor.*_filter_remaining`, `_operating_hours` | `getDeviceDetails` | Diagnostic |
@@ -48,28 +48,36 @@ Give the unit a fixed IP (a DHCP reservation) in your router so it doesn't move.
 The unit is polled every 15 seconds; you can change this under **Configure**. Unsolicited
 `deviceParams` pushes from the unit are applied immediately too.
 
-### Raw services (for experimenting)
+### Raw services (administrators only)
 
 - `siegenia_aerotube.set_params` sends any `setDeviceParams` payload, for example `{"fanpower": 40}`.
-- `siegenia_aerotube.send_command` sends any command and returns the reply, for example
-  `getDeviceParams`. Run it from **Developer tools → Actions** to see the response.
+- `siegenia_aerotube.send_command` sends any command and returns the reply (passwords and tokens
+  masked), for example `getDeviceParams`. Run it from **Developer tools → Actions**.
 
-## Verified vs. assumed
+Both can only be called by Home Assistant administrators. They pass whatever you give them straight
+to the unit, so anything beyond the verified writes below is at your own risk.
 
-The **read** side comes from your unit's actual `getDevice` / `getDeviceParams` / `getDeviceDetails` /
-`getDeviceState` output (firmware 1.7.7, type 8).
+## Verified writes
 
-The **write** payloads have not yet been confirmed on this unit. They follow the documented Siegenia
-protocol and use the same field names the unit reports:
+Every control this integration offers was checked on real hardware: SIEGENIA AEROTUBE smart
+(device type 8, hardware 1.12, firmware 1.7.7), installed in pairs, Home Assistant 2025.x–2026.x.
+Each write was made from Home Assistant and its effect checked on the unit and in its web interface.
 
-- on/off: `{"devicestate": {"deviceactive": true|false}}`
-- speed: `{"fanpower": 0..100, "automode": false}`
-- direction: `{"fanmode": "IN" | "OUT" | "IN_OUT"}`
-- any boolean or number field: `{"<field>": value}`
+| Control | Payload sent | Observed effect |
+|---|---|---|
+| Fan off / on | `{"devicestate": {"deviceactive": false\|true}}` | Unit stops / starts |
+| Fan speed | `{"fanpower": 0–100, "automode": false}` | Speed changes; auto mode switches off |
+| Preset auto | `{"automode": true}` | Unit returns to automatic control |
+| Air direction | `{"fanmode": "IN" \| "OUT" \| "IN_OUT"}` | Supply / exhaust / heat recovery; the paired unit runs the opposite way |
+| Auto mode max airflow | `{"automode_maxairflow": 0–100}`, then auto mode off/on | Speed limit in auto mode applies |
+| Eco mode | `{"ecomode": true\|false}` | Fan slows to the eco limit / returns |
+| Eco mode max airflow | `{"ecomode_maxairflow": 0–100}`, then eco mode off/on | Eco speed limit applies |
+| Eco timer | `{"ecotimer": true\|false}` | Web interface shows the same state |
 
-Test them once with the CLI before relying on automations (see below). If one doesn't behave as
-expected, run `watch` and change that setting in the web UI. The diff it prints shows the exact
-field and value the unit expects.
+**Not offered as controls:** CO₂ sensitivity (`automode_co2sensity`) and the bath-control settings
+(`bathcontrolfanpower`, `bathcontrolmodeactive`, `bathcontrolmodepassive`). Their effect could not be
+observed on the test units (no CO₂ option fitted, no bath-control trigger), so they are read-only
+sensors. Reports from units where they can be tested are welcome.
 
 ## CLI test tool
 
@@ -113,7 +121,8 @@ logger:
 
 ## Tested with
 
-- SIEGENIA AEROTUBE smart units (several units on one installation), Home Assistant 2025.x–2026.x.
+- SIEGENIA AEROTUBE smart (type 8, hardware 1.12, firmware 1.7.7), several paired units on one
+  installation, Home Assistant 2025.x–2026.x. See [Verified writes](#verified-writes).
 
 Other SIEGENIA smart devices that use the same WebSocket API (AEROPAC, AEROMAT, window drives)
 may partly work but are untested. Reports are welcome in the issues.

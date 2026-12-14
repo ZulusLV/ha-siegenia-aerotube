@@ -15,6 +15,7 @@ from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature, U
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .const import FAN_MODES
 from .entity import AerotubeEntity, get_path
 
 
@@ -86,6 +87,44 @@ SENSORS: tuple[AerotubeSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfTime.HOURS,
         state_class=SensorStateClass.TOTAL_INCREASING,
         entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    # Read-only: writing these could not be verified on hardware (no CO2 option fitted,
+    # no bath-control trigger), so they are shown but not offered as controls.
+    AerotubeSensorDescription(
+        key="co2_sensitivity",
+        translation_key="co2_sensitivity",
+        path="automode_co2sensity",
+        native_unit_of_measurement=PERCENTAGE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    AerotubeSensorDescription(
+        key="bath_fan_power",
+        translation_key="bath_fan_power",
+        path="bathcontrolfanpower",
+        native_unit_of_measurement=PERCENTAGE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    AerotubeSensorDescription(
+        key="bath_mode_active",
+        translation_key="bath_mode_active",
+        path="bathcontrolmodeactive",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(FAN_MODES.values()),
+        value_fn=FAN_MODES.get,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    AerotubeSensorDescription(
+        key="bath_mode_passive",
+        translation_key="bath_mode_passive",
+        path="bathcontrolmodepassive",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(FAN_MODES.values()),
+        value_fn=FAN_MODES.get,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     AerotubeSensorDescription(
         key="warnings",

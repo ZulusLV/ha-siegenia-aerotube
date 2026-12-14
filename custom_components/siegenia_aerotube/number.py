@@ -1,4 +1,4 @@
-"""Numeric 0-100 % params (auto/eco max airflow, CO2 sensitivity, bath fan power)."""
+"""Writable 0-100 % params: auto and eco mode max airflow (both verified on hardware)."""
 from __future__ import annotations
 
 import asyncio
@@ -13,14 +13,11 @@ from .entity import AerotubeEntity
 NUMBERS = [
     ("automode_maxairflow", "auto_max_airflow"),
     ("ecomode_maxairflow", "eco_max_airflow"),
-    ("automode_co2sensity", "co2_sensitivity"),
-    ("bathcontrolfanpower", "bath_fan_power"),
 ]
 
 # setting -> the mode switch that must be re-applied for the setting to take effect
 MODE_FOR_SETTING = {
     "automode_maxairflow": "automode",
-    "automode_co2sensity": "automode",
     "ecomode_maxairflow": "ecomode",
 }
 
