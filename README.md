@@ -1,7 +1,7 @@
 # Siegenia AEROTUBE for Home Assistant
 
 [![Validate](https://github.com/ZulusLV/ha-siegenia-aerotube/actions/workflows/validate.yaml/badge.svg)](https://github.com/ZulusLV/ha-siegenia-aerotube/actions/workflows/validate.yaml)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 
 > **Unofficial.** This project is not affiliated with, endorsed by or supported by SIEGENIA.
 > The protocol was worked out from the unit's own web interface. Use at your own risk.
@@ -14,10 +14,11 @@ It talks to the unit over the same secure WebSocket API that its built-in web in
 
 ### HACS (recommended)
 
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/ZulusLV/ha-siegenia-aerotube`, type **Integration**.
-2. Search for **Siegenia AEROTUBE** in HACS and download it.
-3. Restart Home Assistant.
-4. Go to **Settings → Devices & services → Add integration → Siegenia AEROTUBE**.
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ZulusLV&repository=ha-siegenia-aerotube&category=integration)
+
+1. In HACS, search for **Siegenia AEROTUBE** and download it (or use the button above).
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration → Siegenia AEROTUBE**.
 
 ### Manual
 
@@ -131,6 +132,13 @@ may partly work but are untested. Reports are welcome in the issues.
 
 Open an issue and attach **Settings → Devices & services → Siegenia AEROTUBE → ⋮ → Download diagnostics**.
 The download hides the password, username, IP address, serial number, MAC and device name.
+
+## Related projects
+
+- [rikbootsman/home-assistant-siegenia-Aeroplus-WRG](https://github.com/rikbootsman/home-assistant-siegenia-Aeroplus-WRG): SIEGENIA Aeroplus WRG.
+- [EvotecIT/homeassistant-siegenia](https://github.com/EvotecIT/homeassistant-siegenia): SIEGENIA window controllers (MHS family).
+
+Both use the domain `siegenia`, so they can be installed alongside this one (`siegenia_aerotube`).
 
 ## License
 

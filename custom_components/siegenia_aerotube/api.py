@@ -187,6 +187,12 @@ class SiegeniaClient:
             await self._ws.send_str(json.dumps(msg))
             async with asyncio.timeout(self._timeout):
                 resp = await fut
+        except TimeoutError as err:
+            # Callers only handle SiegeniaError; a bare TimeoutError would surface as
+            # an unknown error in the config flow and skip the setup retry.
+            raise SiegeniaError(f"{command}: no reply within {self._timeout} s") from err
+        except (aiohttp.ClientError, ConnectionError) as err:
+            raise SiegeniaError(f"{command}: send failed: {err}") from err
         finally:
             self._pending.pop(req_id, None)
         if not check:
