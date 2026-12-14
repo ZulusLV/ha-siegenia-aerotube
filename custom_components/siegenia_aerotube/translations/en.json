@@ -16,6 +16,15 @@
           "username": "Username",
           "password": "Password"
         }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "description": "Change the IP address or login of this unit.",
+        "data": {
+          "host": "Host / IP",
+          "username": "Username",
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -24,7 +33,9 @@
     },
     "abort": {
       "already_configured": "This unit is already configured.",
-      "reauth_successful": "Re-authentication was successful."
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "The connection settings were updated.",
+      "wrong_device": "This IP address belongs to a different unit. Add it as a new device instead."
     }
   },
   "options": {
@@ -32,7 +43,8 @@
       "init": {
         "title": "Options",
         "data": {
-          "scan_interval": "Polling interval (seconds)"
+          "scan_interval": "Polling interval (seconds)",
+          "filter_threshold": "Filter warning at (% remaining)"
         }
       }
     }
@@ -127,6 +139,12 @@
     "binary_sensor": {
       "paired_online": {
         "name": "Paired unit {name}"
+      },
+      "filter_replace": {
+        "name": "Filter replacement"
+      },
+      "firmware_update": {
+        "name": "Firmware update"
       }
     }
   },

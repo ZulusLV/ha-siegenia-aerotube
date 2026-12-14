@@ -1,4 +1,4 @@
-"""Binary sensors: device problem (warnings) and online state of paired units."""
+"""Binary sensors: problem (warnings), filter replacement, firmware update, paired units."""
 from __future__ import annotations
 
 from typing import Any
@@ -8,12 +8,17 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .const import CONF_FILTER_THRESHOLD, DEFAULT_FILTER_THRESHOLD
 from .entity import AerotubeEntity
 
 
 async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator = entry.runtime_data.coordinator
-    entities: list[BinarySensorEntity] = [AerotubeProblem(coordinator, "problem")]
+    entities: list[BinarySensorEntity] = [
+        AerotubeProblem(coordinator, "problem"),
+        FilterReplace(coordinator, "filter_replace"),
+        FirmwareUpdate(coordinator, "firmware_update"),
+    ]
     for dev in (coordinator.params.get("externaldevices") or {}).get("devices", []):
         if dev.get("serialnr"):
             entities.append(PairedOnline(coordinator, dev["serialnr"], dev.get("name") or dev["serialnr"]))
@@ -28,6 +33,48 @@ class AerotubeProblem(AerotubeEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         warnings = self.params.get("warnings")
         return None if warnings is None else bool(warnings)
+
+
+class FilterReplace(AerotubeEntity, BinarySensorEntity):
+    """On when the filter's remaining term drops to the threshold set under Configure."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_translation_key = "filter_replace"
+
+    @property
+    def _threshold(self) -> int:
+        return self.coordinator.config_entry.options.get(CONF_FILTER_THRESHOLD, DEFAULT_FILTER_THRESHOLD)
+
+    @property
+    def is_on(self) -> bool | None:
+        remaining = (self.coordinator.data or {}).get("details", {}).get("airfilterremainingterm")
+        if not isinstance(remaining, (int, float)):
+            return None
+        return remaining <= self._threshold
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"threshold": self._threshold}
+
+
+class FirmwareUpdate(AerotubeEntity, BinarySensorEntity):
+    """Reports the unit's own firmware_update flag. Updating is done in the Siegenia app."""
+
+    _attr_device_class = BinarySensorDeviceClass.UPDATE
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_translation_key = "firmware_update"
+
+    @property
+    def is_on(self) -> bool | None:
+        value = self.params.get("firmware_update")
+        if value is None:
+            return None
+        return bool(value)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"raw_value": self.params.get("firmware_update")}
 
 
 class PairedOnline(AerotubeEntity, BinarySensorEntity):

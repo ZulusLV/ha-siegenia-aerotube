@@ -43,11 +43,17 @@ Give the unit a fixed IP (a DHCP reservation) in your router so it doesn't move.
 | `sensor.<name>_fan_power` | `fanpower` | |
 | `sensor.*_filter_remaining`, `_operating_hours` | `getDeviceDetails` | Diagnostic |
 | `sensor.*_warnings`, `binary_sensor.*_problem` | `warnings` | Diagnostic |
+| `binary_sensor.*_filter_replacement` | `airfilterremainingterm` | On when the filter's remaining term is at or below the threshold set under **Configure** (default 10 %). |
+| `binary_sensor.*_firmware_update` | `firmware_update` | On when the unit reports a firmware update. Install it with the SIEGENIA app; this integration never updates firmware. |
 | `binary_sensor.*_paired_unit_*` | `externaldevices` | Online state of the paired AEROTUBE |
 | `sensor.*_air_quality` | `airquality` | Disabled by default (reads 0 without the CO₂ option) |
 
-The unit is polled every 15 seconds; you can change this under **Configure**. Unsolicited
-`deviceParams` pushes from the unit are applied immediately too.
+The unit is polled every 15 seconds. Under **Configure** you can change this and the filter warning threshold.
+If a unit gets a new IP address or password, use **⋮ → Reconfigure** on it; history and automations are kept.
+
+Unsolicited `deviceParams` pushes from the unit are applied immediately too.
+
+The interface is available in English and Latvian.
 
 ### Raw services (administrators only)
 

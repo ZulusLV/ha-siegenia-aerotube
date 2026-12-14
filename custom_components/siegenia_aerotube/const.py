@@ -7,6 +7,8 @@ MANUFACTURER = "SIEGENIA"
 CONF_SCAN_INTERVAL = "scan_interval"
 DEFAULT_SCAN_INTERVAL = 15  # seconds
 DEFAULT_USERNAME = "admin"
+CONF_FILTER_THRESHOLD = "filter_threshold"
+DEFAULT_FILTER_THRESHOLD = 10  # % remaining
 
 PLATFORMS = [
     Platform.FAN,
