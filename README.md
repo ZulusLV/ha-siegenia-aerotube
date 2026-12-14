@@ -53,8 +53,6 @@ If a unit gets a new IP address or password, use **⋮ → Reconfigure** on it; 
 
 Unsolicited `deviceParams` pushes from the unit are applied immediately too.
 
-The interface is available in English and Latvian.
-
 ### Raw services (administrators only)
 
 - `siegenia_aerotube.set_params` sends any `setDeviceParams` payload, for example `{"fanpower": 40}`.
