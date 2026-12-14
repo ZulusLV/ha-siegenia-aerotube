@@ -146,6 +146,14 @@
       "firmware_update": {
         "name": "Firmware update"
       }
+    },
+    "time": {
+      "eco_timer_start": {
+        "name": "Eco timer start"
+      },
+      "eco_timer_end": {
+        "name": "Eco timer end"
+      }
     }
   },
   "services": {

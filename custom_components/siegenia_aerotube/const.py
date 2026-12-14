@@ -17,6 +17,7 @@ PLATFORMS = [
     Platform.NUMBER,
     Platform.SENSOR,
     Platform.BINARY_SENSOR,
+    Platform.TIME,
 ]
 
 # "type" field from getDevice
